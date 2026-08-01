@@ -171,6 +171,26 @@ public class SessionManager {
 
         state.first = null;
         state.second = null;
+
+        if (state.previewFirst != null) {
+            state.previewFirst.remove();
+
+            state.previewFirst = null;
+        }
+
+        if (state.previewSecond != null) {
+            state.previewSecond.remove();
+
+            state.previewSecond = null;
+        }
+    }
+
+    public void setMode(Player player, SelectionMode mode) {
+        PlayerEditState state = getState(player);
+        if (state.selectionMode == mode) return;
+
+        clearPosition(player);
+        state.selectionMode = mode;
     }
 
     // Groups
