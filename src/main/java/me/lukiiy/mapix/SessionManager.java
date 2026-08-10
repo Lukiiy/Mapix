@@ -12,11 +12,18 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public class SessionManager {
     private static final TextColor FIRST_POSITION = TextColor.color(0x7874b7);
@@ -353,6 +360,50 @@ public class SessionManager {
                 });
             }
         }
+    }
+
+    private BlockDisplay spawnRegionPreview(Location first, Location second) {
+        Location base = first != null ? first : second;
+        if (base == null) return null;
+
+        World world = base.getWorld();
+        float scaleAdd = .1f;
+        double offAmt = -.5 - (scaleAdd / 2);
+        float scale = 1 + scaleAdd;
+
+        Vector3f nothingVector = new Vector3f(0, 0, 0);
+        AxisAngle4f nothingAngle = new AxisAngle4f(0, 0, 0, 0);
+        Vector offset = new Vector(offAmt, offAmt, offAmt);
+
+        BlockDisplay display = world.spawn(base.toVector().toLocation(world).add(offset), BlockDisplay.class, e -> {
+            e.setBlock(Material.TINTED_GLASS.createBlockData());
+            e.setTransformation(new Transformation(nothingVector, nothingAngle, new Vector3f(scale, scale, scale), nothingAngle));
+            e.setGlowing(true);
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setPersistent(false);
+        });
+
+        if (first != null && second != null) {
+            Vector min = Vector.getMinimum(first.toVector(), second.toVector());
+            Vector max = Vector.getMaximum(first.toVector(), second.toVector());
+            Vector dims = max.subtract(min).add(new Vector(scale, scale, scale));
+
+            display.teleport(min.toLocation(world).add(offset));
+            display.setTransformation(new Transformation(nothingVector, nothingAngle, new Vector3f((float) dims.getX(), (float) dims.getY(), (float) dims.getZ()), nothingAngle));
+        }
+
+        return display;
+    }
+
+    private void refreshPreview(PlayerEditState state) {
+        if (state.selectionDisplay != null) {
+            state.selectionDisplay.remove();
+            state.selectionDisplay = null;
+        }
+
+        if (!state.selectionDisplayToggle || state.first == null) return;
+
+        state.selectionDisplay = spawnRegionPreview(state.first, state.second);
     }
 
     private void removePlips(EditSession session) {
