@@ -172,16 +172,10 @@ public class SessionManager {
         state.first = null;
         state.second = null;
 
-        if (state.previewFirst != null) {
-            state.previewFirst.remove();
+        if (state.selectionDisplay != null) {
+            state.selectionDisplay.remove();
 
-            state.previewFirst = null;
-        }
-
-        if (state.previewSecond != null) {
-            state.previewSecond.remove();
-
-            state.previewSecond = null;
+            state.selectionDisplay = null;
         }
     }
 
