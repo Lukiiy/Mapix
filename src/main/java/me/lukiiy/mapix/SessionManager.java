@@ -342,9 +342,8 @@ public class SessionManager {
                     e.setTransformation(new Transformation(new Vector3f(-.125f), new Quaternionf(), new Vector3f(.25f), new Quaternionf()));
                 });
 
-                Component fText = text;
                 TextDisplay display = world.spawn(blocked ? base.clone().add(0, 0.75, 0) : base, TextDisplay.class, e -> {
-                    e.text(fText);
+                    e.text(text);
                     e.setPersistent(false);
                     e.setDefaultBackground(false);
                     e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
