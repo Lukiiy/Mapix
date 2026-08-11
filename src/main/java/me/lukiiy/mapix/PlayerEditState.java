@@ -1,14 +1,14 @@
 package me.lukiiy.mapix;
 
 import org.bukkit.Location;
-import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.BlockDisplay;
 
 public class PlayerEditState {
     public Location first;
     public Location second;
 
-    public TextDisplay previewFirst;
-    public TextDisplay previewSecond;
+    public BlockDisplay selectionDisplay;
+    public boolean selectionDisplayToggle;
 
     public String selectedGroup;
     public SelectionMode selectionMode = SelectionMode.POINT;
