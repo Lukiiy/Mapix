@@ -8,7 +8,7 @@ public class PlayerEditState {
     public Location second;
 
     public BlockDisplay selectionDisplay;
-    public boolean selectionDisplayToggle;
+    public boolean selectionDisplayToggle = true;
 
     public String selectedGroup;
     public SelectionMode selectionMode = SelectionMode.POINT;
