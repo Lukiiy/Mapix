@@ -150,19 +150,7 @@ public class SessionManager {
         player.sendMessage(Component.text("Position " + (first ? "1" : "2") + " set! (" + loc.blockX() + " " + loc.blockY() + " " + loc.blockZ() + ")").color(first ? FIRST_POSITION : SECOND_POSITION));
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, .25f, 1);
 
-        boolean isPoint = state.selectionMode == SelectionMode.POINT;
-        boolean isValid = isPoint || (state.first != null && state.second != null);
-
-        if (state.selectedGroup != null && isValid) {
-            player.sendMessage(Component.text("[ Add to " + state.selectedGroup + " ]").color(NamedTextColor.GREEN).decorate(TextDecoration.BOLD).clickEvent(ClickEvent.callback(aud -> {
-                if (!(aud instanceof Player)) return;
-
-                var managedWorld = mapFor(player);
-                if (managedWorld == null || state.selectedGroup == null) return;
-
-                addToGroup(managedWorld, state.selectedGroup, state.first);
-            })));
-        }
+        refreshPreview(state);
     }
 
     public Location getFirstPosition(Player player) {
@@ -256,12 +244,13 @@ public class SessionManager {
         return group;
     }
 
-    public boolean addToGroup(ManagedWorld<World> managedWorld, String group, Location loc) {
+    public boolean addToGroup(ManagedWorld<World> managedWorld, String group, Location loc, boolean silent) {
         WorldData data = managedWorld.getData();
         if (!data.hasGroup(group)) return false;
 
         data.group(group).add(Utils.toPos(loc));
-        reloadPlips(managedWorld);
+
+        if (!silent) reloadPlips(managedWorld);
 
         return true;
     }
@@ -277,6 +266,27 @@ public class SessionManager {
         reloadPlips(managedWorld);
 
         return true;
+    }
+
+    /**
+     * Adds the player's selection to their selected group.
+     * @param player The player
+     * @return -1 means invalid; 0 means nothing was added; Anything higher than 0 means count added
+     */
+    public int addSelectionToGroup(Player player) {
+        PlayerEditState state = getState(player);
+        if (state.selectedGroup == null) return -1;
+
+        ManagedWorld<World> managedWorld = mapFor(player);
+        if (managedWorld == null) return -1;
+
+        int added = 0;
+        if (state.first != null && addToGroup(managedWorld, state.selectedGroup, state.first, true)) added++;
+        if (state.selectionMode == SelectionMode.AREA && state.second != null && addToGroup(managedWorld, state.selectedGroup, state.second, true)) added++;
+
+        if (added > 0) reloadPlips(managedWorld);
+
+        return added;
     }
 
     public int nearestIndex(Player player, List<Position> positions) {
