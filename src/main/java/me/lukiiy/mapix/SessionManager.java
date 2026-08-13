@@ -292,6 +292,20 @@ public class SessionManager {
         return added;
     }
 
+    public boolean saveArea(Player player, String name) {
+        PlayerEditState state = getState(player);
+        if (state.first == null || state.second == null) return false;
+
+        ManagedWorld<World> managedWorld = mapFor(player);
+        if (managedWorld == null) return false;
+
+        managedWorld.getData().setArea(name, Utils.toPos(state.first), Utils.toPos(state.second));q
+        reloadPlips(managedWorld);
+        clearPosition(player);
+
+        return true;
+    }
+
     public void reloadPlips(ManagedWorld<World> managedWorld) {
         sessions.values().stream().filter(s -> s.world() == managedWorld)
                 .findFirst().ifPresent(s -> {
