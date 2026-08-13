@@ -124,6 +124,18 @@ public final class BukkitWorldAdapter implements WorldAdapter<World> {
         return IGNORED.contains(path.getFileName().toString());
     }
 
+    private static boolean isUsingNewFormat() {
+        String version = Bukkit.getMinecraftVersion();
+
+        if (version.startsWith("1.")) return false;
+
+        String[] parts = version.split("\\.");
+        int major = Integer.parseInt(parts[0]);
+        int minor = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+
+        return major > 26 || (major == 26 && minor >= 1);
+    }
+
     private static final class LoadedWorld {
         private final Path source;
         private boolean save;
