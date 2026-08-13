@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
+import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -281,32 +282,28 @@ public class SessionManager {
         if (managedWorld == null) return -1;
 
         int added = 0;
-        if (state.first != null && addToGroup(managedWorld, state.selectedGroup, state.first, true)) added++;
-        if (state.selectionMode == SelectionMode.AREA && state.second != null && addToGroup(managedWorld, state.selectedGroup, state.second, true)) added++;
+
+        if (state.first != null && addToGroup(managedWorld, state.selectedGroup, state.first, true)) {
+            added++;
+
+            Block block = state.first.getBlock();
+
+            if (block.getType() == Material.GLASS) block.setType(Material.AIR);
+        }
+
+        if (state.selectionMode == SelectionMode.AREA && state.second != null && addToGroup(managedWorld, state.selectedGroup, state.second, true)) {
+            added++;
+
+            Block block2 = state.second.getBlock();
+
+            if (block2.getType() == Material.GLASS) block2.setType(Material.AIR);
+        }
 
         if (added > 0) reloadPlips(managedWorld);
 
+        clearPosition(player);
+
         return added;
-    }
-
-    public int nearestIndex(Player player, List<Position> positions) {
-        if (positions.isEmpty()) return -1;
-
-        Location loc = player.getLocation();
-        int best = 0;
-        double min = Double.MAX_VALUE;
-
-        for (int idx = 0; idx < positions.size(); idx++) {
-            Position p = positions.get(idx);
-
-            double distance = Math.pow(p.getX() - loc.getX(), 2) + Math.pow(p.getY() - loc.getY(), 2) + Math.pow(p.getZ() - loc.getZ(), 2);
-            if (distance < min) {
-                min = distance;
-                best = idx;
-            }
-        }
-
-        return best;
     }
 
     public void reloadPlips(ManagedWorld<World> managedWorld) {
