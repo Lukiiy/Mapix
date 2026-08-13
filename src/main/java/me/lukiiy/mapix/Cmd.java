@@ -248,20 +248,6 @@ public class Cmd { // TODO !!!
 
                                     player.sendMessage(sessionManager.removeFromGroup(managedWorld, group, index) ? Component.text("Removed [" + index + "] from '" + group + "'.").color(NamedTextColor.GREEN) : Component.text("Index " + index + " out of range.").color(NamedTextColor.RED));
                                     return Command.SINGLE_SUCCESS;
-                                })))
-                .then(Commands.literal("scroll")
-                        .executes(it -> {
-                            if (!(it.getSource().getSender() instanceof Player player)) throw NON_PLAYER;
-
-                            groupScroll(player, 1);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(Commands.argument("delta", IntegerArgumentType.integer())
-                                .executes(it -> {
-                                    if (!(it.getSource().getSender() instanceof Player player)) throw NON_PLAYER;
-
-                                    groupScroll(player, IntegerArgumentType.getInteger(it, "delta"));
-                                    return Command.SINGLE_SUCCESS;
                                 })));
     }
 
@@ -289,13 +275,6 @@ public class Cmd { // TODO !!!
         if (sm.mapFor(player) == null) throw NOT_IN_SESSION;
 
         sm.setPos(player, player.getLocation().toCenterLocation(), first);
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private int groupScroll(Player player, int delta) {
-        String group = Mapix.getInstance().getSessionManager().scrollGroup(player, delta);
-
-        player.sendActionBar(group != null ? Component.text("Group: ").color(NamedTextColor.GRAY).append(Component.text(group).color(NamedTextColor.GREEN)) : Component.text("No groups.").color(NamedTextColor.RED));
         return Command.SINGLE_SUCCESS;
     }
 

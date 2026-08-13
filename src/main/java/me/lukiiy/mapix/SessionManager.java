@@ -231,20 +231,6 @@ public class SessionManager {
         getState(player).selectedGroup = group;
     }
 
-    public String scrollGroup(Player player, int delta) {
-        ManagedWorld<World> managedWorld = mapFor(player);
-        if (managedWorld == null) return null;
-
-        List<String> keys = new ArrayList<>(getGroups(managedWorld));
-        if (keys.isEmpty()) return null;
-
-        int idx = Math.floorMod(keys.indexOf(getSelectedGroup(player)) + delta, keys.size());
-        String group = keys.get(idx);
-
-        getState(player).selectedGroup = group;
-        return group;
-    }
-
     public boolean addToGroup(ManagedWorld<World> managedWorld, String group, Location loc, boolean silent) {
         WorldData data = managedWorld.getData();
         if (!data.hasGroup(group)) return false;
