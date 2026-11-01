@@ -348,8 +348,9 @@ public class SessionManager {
                 boolean blocked = !base.getBlock().isPassable();
 
                 Component text = Component.text(group).color(NamedTextColor.WHITE).appendSpace().append(Component.text("[" + i + "]").color(NamedTextColor.YELLOW));
+                Display extra = null;
 
-                if (blocked) world.spawn(base, BlockDisplay.class, e -> {
+                if (blocked) extra = world.spawn(base, BlockDisplay.class, e -> {
                     e.setBlock(Material.NOTE_BLOCK.createBlockData());
                     e.setPersistent(false);
                     e.setViewRange(.25f);
@@ -367,6 +368,7 @@ public class SessionManager {
                 });
 
                 session.plips().add(display);
+                session.plips().add(extra);
 
                 playerState.forEach((p, state) -> {
                     if (!state.plips) p.hideEntity(Mapix.getInstance(), display);
