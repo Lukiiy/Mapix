@@ -301,7 +301,7 @@ public class SessionManager {
         ManagedWorld<World> managedWorld = mapFor(player);
         if (managedWorld == null) return false;
 
-        managedWorld.getData().setArea(name, Utils.toPos(state.first), Utils.toPos(state.second));q
+        managedWorld.getData().setArea(name, Utils.toPos(state.first), Utils.toPos(state.second));
         reloadPlips(managedWorld);
         clearPosition(player);
 
