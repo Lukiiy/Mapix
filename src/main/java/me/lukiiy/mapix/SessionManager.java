@@ -1,5 +1,6 @@
 package me.lukiiy.mapix;
 
+import me.lukiiy.mapling.Area;
 import me.lukiiy.mapling.ManagedWorld;
 import me.lukiiy.mapling.Position;
 import me.lukiiy.mapling.WorldData;
@@ -312,6 +313,34 @@ public class SessionManager {
         return true;
     }
 
+    public boolean deleteArea(ManagedWorld<World> managed, String name) {
+        boolean removed = managed.getData().removeArea(name);
+        if (removed) reloadPlips(managed);
+
+        return removed;
+    }
+
+    public boolean selectArea(Player player, String name) {
+        ManagedWorld<World> managed = mapFor(player);
+        if (managed == null) return false;
+
+        Area area = managed.getData().getArea(name);
+        if (area == null) return false;
+
+        PlayerEditState state = getState(player);
+        state.selectionMode = SelectionMode.AREA;
+
+        World w = player.getWorld();
+
+        state.first = Utils.toLoc(w, area.getMin()).toCenterLocation();
+        state.second = Utils.toLoc(w, area.getMax()).toCenterLocation();
+        refreshPreview(state);
+
+        return true;
+    }
+
+    // the cool thing :3
+
     public void reloadPlips(ManagedWorld<World> managedWorld) {
         sessions.values().stream().filter(s -> s.world() == managedWorld)
                 .findFirst().ifPresent(s -> {
@@ -333,7 +362,6 @@ public class SessionManager {
         }));
     }
 
-    // the cool thing :3
     private void spawnPlips(EditSession session) {
         World world = session.world().getHandle();
         if (world == null) return;
