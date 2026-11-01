@@ -180,6 +180,7 @@ public class SessionManager {
         if (state.selectionMode == mode) return;
 
         clearPosition(player);
+
         state.selectionMode = mode;
     }
 
@@ -231,15 +232,16 @@ public class SessionManager {
         getState(player).selectedGroup = group;
     }
 
-    public boolean addToGroup(ManagedWorld<World> managedWorld, String group, Location loc, boolean silent) {
+    public int addToGroup(ManagedWorld<World> managedWorld, String group, Location loc, boolean silent) {
         WorldData data = managedWorld.getData();
-        if (!data.hasGroup(group)) return false;
+        if (!data.hasGroup(group)) return -1;
 
-        data.group(group).add(Utils.toPos(loc));
+        List<Position> positions = data.group(group);
+        positions.add(Utils.toPos(loc));
 
         if (!silent) reloadPlips(managedWorld);
 
-        return true;
+        return positions.size() - 1;
     }
 
     public boolean removeFromGroup(ManagedWorld<World> managedWorld, String group, int index) {

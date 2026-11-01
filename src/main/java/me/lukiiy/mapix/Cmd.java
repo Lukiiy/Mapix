@@ -243,7 +243,9 @@ public class Cmd { // TODO !!!
                             if (loc == null) loc = sessionManager.getSecondPosition(player);
                             if (loc == null) loc = player.getLocation();
 
-                            player.sendMessage(sessionManager.addToGroup(managedWorld, group, loc, false) ? Component.text("Added to '" + group + "'.").color(NamedTextColor.GREEN) : Component.text("Failed to add location.").color(NamedTextColor.RED));
+                            int idx = sessionManager.addToGroup(managedWorld, group, loc, false);
+
+                            player.sendMessage(idx != -1 ? Component.text("Added to '" + group + "'. (" + idx + ")").color(NamedTextColor.GREEN) : Component.text("Failed to add location.").color(NamedTextColor.RED));
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(Commands.literal("remove")
