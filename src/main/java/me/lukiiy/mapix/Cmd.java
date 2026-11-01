@@ -129,6 +129,20 @@ public class Cmd { // TODO !!!
 
                             return Command.SINGLE_SUCCESS;
                         }))
+                .then(Commands.literal("mode")
+                        .executes(it -> {
+                            if (!(it.getSource().getSender() instanceof Player player)) throw NON_PLAYER;
+
+                            SessionManager sessionManager = Mapix.getInstance().getSessionManager();
+
+                            var managedWorld = sessionManager.mapFor(player);
+                            if (managedWorld == null) throw NOT_IN_SESSION;
+
+                            sessionManager.setMode(player, sessionManager.getState(player).selectionMode == SelectionMode.POINT ? SelectionMode.AREA : SelectionMode.POINT);
+
+                            player.sendMessage(Component.text("changed"));
+                            return Command.SINGLE_SUCCESS;
+                        }))
                 .then(buildGroup())
                 .executes(it -> {
                     it.getSource().getSender().sendMessage(Component.text("Subcommands:").color(NamedTextColor.LIGHT_PURPLE));
