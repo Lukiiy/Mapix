@@ -271,20 +271,24 @@ public class SessionManager {
 
         int added = 0;
 
-        if (state.first != null && addToGroup(managedWorld, state.selectedGroup, state.first, true)) {
-            added++;
+        if (state.first != null) {
+            int index = addToGroup(managedWorld, state.selectedGroup, state.first, true);
 
-            Block block = state.first.getBlock();
+            if (index >= 0) {
+                player.sendMessage(Component.text("Added to '" + state.selectedGroup + "' (" + index + ").").color(NamedTextColor.GREEN));
 
-            if (block.getType() == Material.GLASS) block.setType(Material.AIR);
+                added++;
+            }
         }
 
-        if (state.selectionMode == SelectionMode.AREA && state.second != null && addToGroup(managedWorld, state.selectedGroup, state.second, true)) {
-            added++;
+        if (state.selectionMode == SelectionMode.AREA && state.second != null) {
+            int index = addToGroup(managedWorld, state.selectedGroup, state.second, true);
 
-            Block block2 = state.second.getBlock();
+            if (index >= 0) {
+                player.sendMessage(Component.text("Added to '" + state.selectedGroup + "' (" + index + ").").color(NamedTextColor.GREEN));
 
-            if (block2.getType() == Material.GLASS) block2.setType(Material.AIR);
+                added++;
+            }
         }
 
         if (added > 0) reloadPlips(managedWorld);
