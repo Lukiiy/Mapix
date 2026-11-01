@@ -350,7 +350,7 @@ public class SessionManager {
                 Component text = Component.text(group).color(NamedTextColor.WHITE).appendSpace().append(Component.text("[" + i + "]").color(NamedTextColor.YELLOW));
                 Display extra = null;
 
-                if (blocked) extra = world.spawn(base, BlockDisplay.class, e -> {
+                if (!blocked) extra = world.spawn(base, BlockDisplay.class, e -> {
                     e.setBlock(Material.NOTE_BLOCK.createBlockData());
                     e.setPersistent(false);
                     e.setViewRange(.25f);
